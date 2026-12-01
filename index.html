@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b2218" />
+  <meta name="description" content="연말과 크리스마스에 나가기 싫은 집콕러들을 위한 디스코드 멀티협동게임 성향 테스트" />
+  <title>집에서 왜 나감? | 연말 집콕 멀티게임 성향 테스트</title>
+  <style>
+    /* ==========================================================================
+       1. Design Tokens & Holiday Theme Variables (Deep Green, Burgundy, Gold)
+       ========================================================================== */
+    :root {
+      --bg-green-dark: #091c13;
+      --bg-green-mid: #123324;
+      --bg-green-light: #194531;
+      --card-bg: rgba(13, 38, 27, 0.9);
+      --card-inner: rgba(8, 25, 17, 0.68);
+      --burgundy-dark: #520d19;
+      --burgundy-mid: #781626;
+      --burgundy-bright: #961e32;
+      --gold-light: #f9e29c;
+      --gold-main: #d4af37;
+      --gold-dark: #9e7d1c;
+      --text-ivory: #fbf7ed;
+      --text-muted: #d1d9ce;
+      --text-subtle: #a7b8ad;
+      --border-gold: rgba(212, 175, 55, 0.34);
+      --border-gold-strong: rgba(212, 175, 55, 0.72);
+      --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(212, 175, 55, 0.08);
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      --font-serif: Georgia, "Times New Roman", "Batang", serif;
+    }
+
+    /* ==========================================================================
+       2. Reset & Base Typography
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-ivory);
+      background-color: var(--bg-green-dark);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(120, 22, 38, 0.34) 0%, transparent 46%),
+        radial-gradient(circle at 84% 18%, rgba(212, 175, 55, 0.14) 0%, transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(25, 69, 49, 0.88) 0%, transparent 62%),
+        linear-gradient(165deg, #091c13 0%, #123324 52%, #0a1f15 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      line-height: 1.65;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       3. Background Canvas & Holiday Fairy Lights
+       ========================================================================== */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #confetti-canvas {
+      z-index: 40;
+    }
+
+    .lights-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 30px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+      border-top: 2px solid rgba(212, 175, 55, 0.35);
+    }
+
+    .bulb {
+      width: 9px;
+      height: 14px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      margin-top: 2px;
+      animation: twinkle 3.2s infinite ease-in-out;
+    }
+
+    .bulb--gold {
+      background: #f9e29c;
+      box-shadow: 0 0 12px #d4af37, 0 0 22px rgba(212, 175, 55, 0.55);
+    }
+
+    .bulb--burgundy {
+      background: #d9485f;
+      box-shadow: 0 0 12px #961e32, 0 0 22px rgba(150, 30, 50, 0.65);
+      animation-delay: 1.1s;
+    }
+
+    .bulb--emerald {
+      background: #6ee7b7;
+      box-shadow: 0 0 12px #10b981, 0 0 20px rgba(16, 185, 129, 0.45);
+      animation-delay: 2.1s;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.95; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.86); }
+    }
+
+    /* ==========================================================================
+       4. Layout Container & Header
+       ========================================================================== */
+    .app-wrapper {
+      position: relative;
+      z-index: 10;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 18px 56px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, var(--burgundy-bright), var(--burgundy-dark));
+      border: 1px solid var(--border-gold-strong);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+
+    .brand-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sound-btn {
+      min-height: 44px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: rgba(15, 42, 30, 0.85);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .sound-btn:hover {
+      border-color: var(--gold-main);
+      background: rgba(25, 65, 47, 0.95);
+    }
+
+    .sound-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ==========================================================================
+       5. Main Holiday Card & Screen Transitions
+       ========================================================================== */
+    .holiday-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      padding: 36px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .holiday-card::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(212, 175, 55, 0.14);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    .screen-enter {
+      animation: screenFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ==========================================================================
+       6. Intro Screen
+       ========================================================================== */
+    .intro-wrap {
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    .edition-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(120, 22, 38, 0.42);
+      border: 1px solid rgba(212, 175, 55, 0.48);
+      color: var(--gold-light);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 22px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      box-shadow: 0 0 8px var(--gold-main);
+      animation: pulseGlow 2s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 6vw, 3.25rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 18px;
+      color: var(--text-ivory);
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fff5d6 0%, #f3d06b 45%, #c99a24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      max-width: 540px;
+      margin: 0 auto 28px;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.75;
+    }
+
+    .hero-desc strong {
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 580px;
+      margin: 0 auto 32px;
+      text-align: left;
+    }
+
+    .feature-box {
+      background: var(--card-inner);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: var(--radius-lg);
+      padding: 15px 14px;
+    }
+
+    .feature-emoji {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .feature-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 3px;
+    }
+
+    .feature-sub {
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      line-height: 1.45;
+    }
+
+    /* Buttons */
+    .btn-primary-holiday {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 56px;
+      padding: 15px 34px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #961e32 0%, #681120 100%);
+      border: 1.5px solid var(--gold-main);
+      color: var(--text-ivory);
+      font-size: 1.12rem;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(104, 17, 32, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .btn-primary-holiday:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #ab243b 0%, #7a1526 100%);
+      box-shadow: 0 14px 34px rgba(150, 30, 50, 0.65), 0 0 20px rgba(212, 175, 55, 0.32);
+    }
+
+    .btn-primary-holiday:active {
+      transform: scale(0.97);
+    }
+
+    .intro-footnote {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--text-subtle);
+    }
+
+    /* ==========================================================================
+       7. Quiz Screen & Progress Bar
+       ========================================================================== */
+    .progress-section {
+      margin-bottom: 26px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .progress-step-label {
+      color: var(--gold-light);
+      letter-spacing: 0.08em;
+    }
+
+    .progress-percent-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(120, 22, 38, 0.45);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(7, 22, 15, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.26);
+      padding: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #961e32 0%, #d4af37 65%, #f9e29c 100%);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.5);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .question-box {
+      margin-bottom: 22px;
+    }
+
+    .situation-badge {
+      display: inline-block;
+      padding: 5px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(25, 69, 49, 0.75);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--gold-light);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .question-title {
+      font-size: clamp(1.3rem, 3.8vw, 1.7rem);
+      font-weight: 800;
+      line-height: 1.4;
+      color: var(--text-ivory);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 60px;
+      padding: 15px 18px;
+      border-radius: var(--radius-lg);
+      background: rgba(18, 49, 35, 0.88);
+      border: 1.5px solid rgba(212, 175, 55, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      transition:
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.22s ease;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-2px) translateX(3px);
+      background: rgba(27, 71, 51, 0.96);
+      border-color: var(--gold-main);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    }
+
+    .option-btn:active {
+      transform: scale(0.985);
+    }
+
+    .option-btn.is-selected {
+      background: linear-gradient(135deg, #961e32 0%, #63101e 100%);
+      border-color: var(--gold-light);
+      transform: scale(1.018);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.28), 0 12px 26px rgba(100, 16, 30, 0.65);
+    }
+
+    .option-key {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(9, 28, 19, 0.8);
+      border: 1px solid rgba(212, 175, 55, 0.36);
+      color: var(--gold-light);
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .option-btn.is-selected .option-key {
+      background: var(--gold-light);
+      color: var(--burgundy-dark);
+      border-color: var(--gold-light);
+      transform: scale(1.08);
+    }
+
+    .option-text {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--text-ivory);
+    }
+
+    .quiz-footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(212, 175, 55, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--gold-light);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .quiz-hint {
+      font-size: 0.82rem;
+      color: var(--text-subtle);
+    }
+
+    /* ==========================================================================
+       8. Result Screen & Celebration Animation
+       ========================================================================== */
+    .result-celebrate {
+      animation: resultPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes resultPop {
+      0% { opacity: 0; transform: scale(0.93) translateY(18px); }
+      65% { opacity: 1; transform: scale(1.01) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .result-hero {
+      text-align: center;
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+    }
+
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: rgba(120, 22, 38, 0.5);
+      border: 1px solid var(--gold-main);
+      color: var(--gold-light);
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .result-emoji {
+      font-size: 3.4rem;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .result-title {
+      font-size: clamp(1.7rem, 5vw, 2.35rem);
+      font-weight: 900;
+      color: var(--text-ivory);
+      margin-bottom: 6px;
+    }
+
+    .result-tagline {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 18px;
+    }
+
+    .result-desc-box {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      background: var(--card-inner);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.75;
+      text-align: left;
+    }
+
+    /* Breakdown Bars */
+    .breakdown-box {
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      background: rgba(9, 28, 19, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      margin-bottom: 26px;
+    }
+
+    .breakdown-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 14px;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 18px;
+    }
+
+    .stat-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-ivory);
+      margin-bottom: 5px;
+    }
+
+    .stat-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+
+    .stat-fill--coop { background: linear-gradient(90deg, #961e32, #e05268); }
+    .stat-fill--puzzle { background: linear-gradient(90deg, #b8891e, #f9e29c); }
+    .stat-fill--healing { background: linear-gradient(90deg, #166534, #4ade80); }
+    .stat-fill--compete { background: linear-gradient(90deg, #9a3412, #fb923c); }
+
+    /* Game Recommendations */
+    .games-heading {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-ivory);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .games-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .game-card {
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg, rgba(20, 54, 39, 0.9), rgba(11, 32, 23, 0.95));
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-main);
+    }
+
+    .game-meta-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .game-players-pill {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(120, 22, 38, 0.55);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--gold-light);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .game-genre {
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+      font-weight: 600;
+    }
+
+    .game-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-ivory);
+      margin-bottom: 6px;
+    }
+
+    .game-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .game-discord-tip {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .btn-steam {
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 28, 19, 0.9);
+      border: 1px solid var(--gold-main);
+      color: var(--gold-light);
+      font-size: 0.85rem;
+      font-weight: 800;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-steam:hover {
+      background: var(--gold-main);
+      color: var(--bg-green-dark);
+      transform: translateY(-1px);
+    }
+
+    /* Action Buttons */
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn-discord-copy {
+      min-height: 52px;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #961e32 0%, #681120 100%);
+      border: 1.5px solid var(--gold-main);
+      color: var(--text-ivory);
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-discord-copy:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(150, 30, 50, 0.5);
+    }
+
+    .btn-restart {
+      min-height: 52px;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      background: rgba(18, 49, 35, 0.92);
+      border: 1.5px solid rgba(212, 175, 55, 0.42);
+      color: var(--gold-light);
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-restart:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-light);
+      background: rgba(25, 69, 49, 0.98);
+    }
+
+    /* Other Types Switcher */
+    .other-types-box {
+      padding-top: 20px;
+      border-top: 1px solid rgba(212, 175, 55, 0.18);
+      text-align: center;
+    }
+
+    .other-types-label {
+      font-size: 0.84rem;
+      color: var(--text-subtle);
+      margin-bottom: 10px;
+    }
+
+    .type-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .type-tab-btn {
+      min-height: 40px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(9, 28, 19, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.26);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .type-tab-btn:hover {
+      border-color: var(--gold-main);
+      color: var(--gold-light);
+    }
+
+    .type-tab-btn.is-active {
+      background: var(--gold-main);
+      color: var(--bg-green-dark);
+      border-color: var(--gold-light);
+    }
+
+    /* ==========================================================================
+       9. Footer & Toast Notification
+       ========================================================================== */
+    .app-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 50;
+      padding: 13px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #781626, #520d19);
+      border: 1.5px solid var(--gold-light);
+      color: var(--text-ivory);
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       10. Responsive Adjustments (Mobile First & Tablet)
+       ========================================================================== */
+    @media (max-width: 640px) {
+      .app-wrapper {
+        padding: 34px 14px 44px;
+      }
+
+      .holiday-card {
+        padding: 26px 18px;
+        border-radius: 20px;
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .feature-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+      }
+
+      .feature-emoji {
+        margin-bottom: 0;
+        font-size: 1.5rem;
+      }
+
+      .breakdown-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .game-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-steam {
+        width: 100%;
+      }
+
+      .result-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       11. Accessibility: Reduced Motion Support
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .bulb, .pulse-dot {
+        animation: none !important;
+      }
+
+      #snow-canvas, #confetti-canvas {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Snowfall & Celebration Canvases -->
+  <canvas id="snow-canvas" class="bg-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" class="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Holiday Fairy Lights -->
+  <div class="lights-bar" id="fairy-lights" aria-hidden="true"></div>
+
+  <div class="app-wrapper">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-tag">
+        <div class="brand-icon" aria-hidden="true">🎄</div>
+        <div>
+          <div class="brand-sub">HOLIDAY CO-OP FINDER</div>
+          <div class="brand-title">집에서 왜 나감?</div>
+        </div>
+      </div>
+
+      <button type="button" id="sound-toggle" class="sound-btn" aria-label="효과음 켜기 또는 끄기" aria-pressed="true">
+        <span id="sound-icon" aria-hidden="true">🔔</span>
+        <span id="sound-label">효과음 ON</span>
+      </button>
+    </header>
+
+    <!-- Main Interactive Card -->
+    <main class="holiday-card" id="main-card">
+      <!-- Screen 1: Intro -->
+      <section id="intro-screen" class="intro-wrap screen-enter">
+        <div class="edition-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>2026 연말·크리스마스 집콕 에디션</span>
+        </div>
+
+        <h1 class="hero-title">
+          밖은 춥고 사람은 많다.<br />
+          <span class="gold-gradient-text">집에서 왜 나감?</span>
+        </h1>
+
+        <p class="hero-desc">
+          이불 밖은 위험한 연말, 패딩 대신 헤드셋을 쓰는 당신과 친구들을 위한 테스트.<br />
+          <strong>디스코드 통화방 텐션</strong>에 딱 맞는 실제 멀티 협동 게임을 골라드립니다.
+        </p>
+
+        <div class="feature-grid">
+          <div class="feature-box">
+            <span class="feature-emoji" aria-hidden="true">🎧</span>
+            <div>
+              <div class="feature-title">5가지 상황 질문</div>
+              <div class="feature-sub">통화방 반응으로 보는 찐 취향</div>
+            </div>
+          </div>
+          <div class="feature-box">
+            <span class="feature-emoji" aria-hidden="true">🎁</span>
+            <div>
+              <div class="feature-title">4가지 파티 성향</div>
+              <div class="feature-sub">협동·퍼즐·힐링·경쟁 정밀 분석</div>
+            </div>
+          </div>
+          <div class="feature-box">
+            <span class="feature-emoji" aria-hidden="true">🎮</span>
+            <div>
+              <div class="feature-title">실제 멀티 게임 추천</div>
+              <div class="feature-sub">Steam 스토어 바로 연결</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="start-btn" class="btn-primary-holiday">
+          <span>내 집콕 게임 성향 알아보기</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <p class="intro-footnote">소요 시간 약 30초 · 별도 로그인 및 개인정보 수집 없음</p>
+      </section>
+
+      <!-- Screen 2: Quiz -->
+      <section id="quiz-screen" class="hidden" aria-live="polite">
+        <div class="progress-section">
+          <div class="progress-meta">
+            <span class="progress-step-label" id="progress-step-text">QUESTION 1 / 5</span>
+            <span class="progress-percent-badge" id="progress-percent-text">20%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" id="progress-bar-role">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="question-box">
+          <span class="situation-badge" id="question-tag">상황 01</span>
+          <h2 class="question-title" id="question-title">질문 내용이 표시됩니다.</h2>
+        </div>
+
+        <div class="options-list" id="options-list" role="group" aria-label="선택지 목록"></div>
+
+        <div class="quiz-footer">
+          <button type="button" id="prev-btn" class="btn-ghost" disabled>← 이전 질문</button>
+          <span class="quiz-hint">마음에 드는 보기를 터치하세요</span>
+        </div>
+      </section>
+
+      <!-- Screen 3: Result -->
+      <section id="result-screen" class="hidden" aria-live="polite">
+        <div class="result-hero">
+          <div class="result-badge" id="result-badge">✨ 당신의 연말 집콕 파티 유형</div>
+          <span class="result-emoji" id="result-emoji" aria-hidden="true">🤝</span>
+          <h2 class="result-title" id="result-title">성향 이름</h2>
+          <p class="result-tagline" id="result-tagline">한 줄 요약</p>
+          <div class="result-desc-box" id="result-desc">상세 설명</div>
+        </div>
+
+        <!-- Score Breakdown -->
+        <div class="breakdown-box">
+          <div class="breakdown-header">
+            <span>📊 통화방 플레이 성향 분포</span>
+            <span id="total-questions-label">총 5문항 분석</span>
+          </div>
+          <div class="breakdown-grid" id="breakdown-grid"></div>
+        </div>
+
+        <!-- Game Recommendations -->
+        <div>
+          <h3 class="games-heading">
+            <span aria-hidden="true">🎄</span>
+            <span>이 성향에 딱 맞는 추천 멀티 게임 TOP 3</span>
+          </h3>
+          <div class="games-list" id="games-list"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="result-actions">
+          <button type="button" id="copy-discord-btn" class="btn-discord-copy">
+            <span aria-hidden="true">📋</span>
+            <span>디스코드에 결과 복사하기</span>
+          </button>
+          <button type="button" id="restart-btn" class="btn-restart">
+            <span aria-hidden="true">🔄</span>
+            <span>처음부터 다시하기</span>
+          </button>
+        </div>
+
+        <!-- Other Types Explorer -->
+        <div class="other-types-box">
+          <p class="other-types-label">다른 집콕 성향의 추천 게임도 미리 구경해 보세요</p>
+          <div class="type-tabs" id="type-tabs"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>🎄 집에서 왜 나감? · 2026 연말 집콕러를 위한 멀티게임 큐레이션</p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite">복사되었습니다!</div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. Quiz Data & Real Steam Multiplayer Game Recommendations
+         ======================================================================== */
+      const QUESTIONS = [
+        {
+          tag: "상황 01 · 크리스마스 이브 밤 10시",
+          question: "디스코드 통화방에 친구들이 하나둘 모였다! 첫 마디로 가장 끌리는 제안은?",
+          options: [
+            { text: "“야, 오늘 우리 넷이 힘을 합쳐서 보스 하나 제대로 뚫어보자!”", type: "coop" },
+            { text: "“방탈출이나 추리 게임 켰는데, 머리 좀 써서 비밀 같이 풀어볼래?”", type: "puzzle" },
+            { text: "“아무 생각 없이 농사짓고 집 꾸미면서 수다나 떨자~”", type: "healing" },
+            { text: "“오늘 꼴찌 하는 사람이 내일 치킨 쏘기 내기 콜?”", type: "compete" }
+          ]
+        },
+        {
+          tag: "상황 02 · 게임 시작 20분 만에 위기 발생",
+          question: "팀원 한 명이 실수로 함정을 밟아 파티가 전멸 위기에 빠졌다! 이때 당신의 반응은?",
+          options: [
+            { text: "“괜찮아! 내가 어그로 끌 테니까 너희는 뒤에서 살려줘!”", type: "coop" },
+            { text: "“잠깐만, 방금 패턴 보니까 저 레버를 먼저 당겨야 문이 열려!”", type: "puzzle" },
+            { text: "“푸하하 이게 뭐야ㅋㅋㅋ 걍 웃기니까 리트하고 간식이나 먹자”", type: "healing" },
+            { text: "“아 방금 너 때문에 졌잖아! 다음 판엔 내가 1등으로 들어간다”", type: "compete" }
+          ]
+        },
+        {
+          tag: "상황 03 · 12월 31일 카운트다운 직전",
+          question: "새해 카운트다운까지 1시간 남았을 때 가장 짜릿할 것 같은 순간은?",
+          options: [
+            { text: "아슬아슬한 체력으로 팀원 전원이 함께 탈출 포드에 탑승할 때", type: "coop" },
+            { text: "막혀 있던 기믹의 정답을 유추해 숨겨진 엔딩 문을 열었을 때", type: "puzzle" },
+            { text: "눈 내리는 마을 광장에 모여서 모닥불 피우고 폭죽 터뜨릴 때", type: "healing" },
+            { text: "마지막 결승선 코앞에서 친구를 밀쳐내고 역전 우승을 차지할 때", type: "compete" }
+          ]
+        },
+        {
+          tag: "상황 04 · 디스코드 화면 공유 & 마이크 텐션",
+          question: "평소 친구들과 게임을 할 때 통화방에서 가장 많이 들리는 소리는?",
+          options: [
+            { text: "“왼쪽 2명 온다! 힐 좀! 나 탄약 부족해 지원 와줘!” (긴박한 브리핑)", type: "coop" },
+            { text: "“너 화면에 무슨 문양 보여? 내 쪽에는 별 모양 있는데!” (정보 교환)", type: "puzzle" },
+            { text: "“어제 본 넷플릭스 얘기 + 오늘 야식 메뉴 추천” (라디오 같은 수다)", type: "healing" },
+            { text: "“야 거기서 배신을 때려?! 두고 봐라 다음 라운드!” (비명과 환호)", type: "compete" }
+          ]
+        },
+        {
+          tag: "상황 05 · 연말 게임 세일 장바구니",
+          question: "연말 할인 중인 게임 중 망설임 없이 결제 버튼을 누르게 되는 키워드는?",
+          options: [
+            { text: "#4인협동 #역할분담 #전우애 #화끈한액션", type: "coop" },
+            { text: "#두뇌회전 #방탈출 #단서조합 #반전스토리", type: "puzzle" },
+            { text: "#아기자기 #건축과수집 #자유도 #스트레스제로", type: "healing" },
+            { text: "#파티게임 #우정파괴 #심리전 #꿀잼내기", type: "compete" }
+          ]
+        }
+      ];
+
+      const RESULTS = {
+        coop: {
+          key: "coop",
+          name: "전우애 폭발! 완벽 호흡 협동형",
+          emoji: "🛡️",
+          tagline: "“등 뒤는 내가 지킨다! 위기일수록 불타오르는 팀플레이어”",
+          description:
+            "혼자 잘하는 것보다 친구들과 역할을 나누고 브리핑하며 난관을 돌파할 때 가장 큰 쾌감을 느끼는 타입입니다. 추운 겨울밤, 디스코드 마이크가 쉴 틈 없이 바빠지는 화끈한 협동 게임이 연말 텐션을 최고조로 끌어올려 줄 거예요.",
+          games: [
+            {
+              title: "Lethal Company (리썰 컴퍼니)",
+              players: "최대 4인 협동",
+              genre: "공포 · 생존 · 음성 협동",
+              desc: "폐허가 된 위성에서 고철을 모아 할당량을 채우는 게임. 거리 비례 음성 채팅 덕분에 친구의 비명이 멀어지는 순간 역대급 웃음이 터집니다.",
+              tip: "추천 포인트: 겁 많은 친구 1명 이상 필수 동반",
+              steamUrl: "https://store.steampowered.com/search/?term=Lethal+Company"
+            },
+            {
+              title: "Deep Rock Galactic (딥 락 갤럭틱)",
+              players: "1~4인 협동",
+              genre: "SF 슈팅 · 채굴 · 역할 분담",
+              desc: "4가지 병과(드워프)가 각자의 장비를 조합해 외계 동굴을 탐험하고 광물을 채굴합니다. 팀워크가 맞물릴 때의 손맛이 뛰어납니다.",
+              tip: "추천 포인트: “Rock and Stone!” 건배 버튼으로 연말 분위기 완성",
+              steamUrl: "https://store.steampowered.com/search/?term=Deep+Rock+Galactic"
+            },
+            {
+              title: "Overcooked! 2 (오버쿡드! 2)",
+              players: "1~4인 협동",
+              genre: "아케이드 · 요리 · 혼돈 협동",
+              desc: "움직이는 주방에서 재료를 썰고 굽고 설거지까지 분업해야 하는 협동 게임. 크리스마스 테마 스테이지도 수록되어 연말 모임에 제격입니다.",
+              tip: "추천 포인트: 명확한 오더와 빠른 손놀림이 핵심",
+              steamUrl: "https://store.steampowered.com/search/?term=Overcooked+2"
+            }
+          ]
+        },
+        puzzle: {
+          key: "puzzle",
+          name: "뇌섹 파티원! 단서 추적 퍼즐형",
+          emoji: "🧩",
+          tagline: "“잠깐만, 내 화면 단서랑 네 화면 힌트를 합쳐보자!”",
+          description:
+            "단순 반복 액션보다 서로 다른 시야의 정보를 공유하고 머리를 맞대어 수수께끼를 푸는 과정에서 짜릿함을 느끼는 타입입니다. 따뜻한 코코아 한 잔 옆에 두고 디스코드로 추리를 이어가다 보면 밤새는 줄 모를 거예요.",
+          games: [
+            {
+              title: "We Were Here Forever (위 워 히어 포에버)",
+              players: "2인 전용 협동",
+              genre: "비대칭 퍼즐 · 방탈출",
+              desc: "서로 떨어진 공간에 갇힌 두 플레이어가 무전기로 각자 보이는 힌트를 설명하며 성의 비밀을 풀어가는 명작 협동 퍼즐입니다.",
+              tip: "추천 포인트: 설명력과 소통 능력을 시험하는 최고의 2인 연말 게임",
+              steamUrl: "https://store.steampowered.com/search/?term=We+Were+Here+Forever"
+            },
+            {
+              title: "Escape Simulator (이스케이프 시뮬레이터)",
+              players: "1~4인 협동",
+              genre: "1인칭 방탈출 · 창작마당",
+              desc: "이집트 유적, 우주선, 산타의 작업실 등 다양한 테마의 방을 친구들과 함께 뒤지고 자물쇠를 여는 3D 방탈출 게임입니다.",
+              tip: "추천 포인트: 스팀 창작마당 무료 맵이 수천 개라 질릴 틈이 없음",
+              steamUrl: "https://store.steampowered.com/search/?term=Escape+Simulator"
+            },
+            {
+              title: "Portal 2 (포탈 2)",
+              players: "2인 협동 캠페인",
+              genre: "물리 퍼즐 · SF 명작",
+              desc: "두 개의 포탈 건을 활용해 공간과 물리 법칙을 비틀며 실험실을 탈출하는 전설적인 2인 협동 퍼즐 게임입니다.",
+              tip: "추천 포인트: 연말 스팀 세일 단골 명작, 가성비와 완성도 모두 최고",
+              steamUrl: "https://store.steampowered.com/search/?term=Portal+2"
+            }
+          ]
+        },
+        healing: {
+          key: "healing",
+          name: "이불 속 라디오! 포근한 힐링형",
+          emoji: "☕",
+          tagline: "“승패는 중요하지 않아, 따뜻한 방에서 수다 떨며 노는 게 최고!”",
+          description:
+            "한 해 동안 고생한 만큼 연말에는 경쟁이나 스트레스 없이 친구들과 도란도란 이야기를 나누며 무언가를 가꾸고 탐험하고 싶은 타입입니다. 겨울 눈밭과 모닥불 감성이 살아있는 게임에서 완벽한 집콕 휴식을 즐겨보세요.",
+          games: [
+            {
+              title: "Stardew Valley (스타듀 밸리)",
+              players: "1~4인 멀티",
+              genre: "농장 경영 · 생활 · 힐링",
+              desc: "친구들과 함께 농장을 가꾸고 낚시하며 겨울 축제까지 즐길 수 있는 힐링의 대명사. 각자 맡은 일을 하며 수다 떨기 좋습니다.",
+              tip: "추천 포인트: 게임 속 겨울 별의 만찬 축제로 연말 감성 200% 충전",
+              steamUrl: "https://store.steampowered.com/search/?term=Stardew+Valley"
+            },
+            {
+              title: "Core Keeper (코어 키퍼)",
+              players: "1~8인 협동",
+              genre: "샌드박스 · 탐험 · 기지 건설",
+              desc: "신비로운 지하 세계에서 자원을 캐고 아늑한 기지를 건설하며 요리하고 탐험하는 픽셀 아트 샌드박스 게임입니다.",
+              tip: "추천 포인트: 전투파 친구와 건축·요리파 친구 모두 만족하는 밸런스",
+              steamUrl: "https://store.steampowered.com/search/?term=Core+Keeper"
+            },
+            {
+              title: "Webfishing (웹피싱)",
+              players: "다인원 로비",
+              genre: "캐주얼 · 낚시 · 수다",
+              desc: "귀여운 동물 캐릭터가 되어 호숫가에서 느긋하게 낚시를 하고 기타를 치며 친구들과 대화하는 초경량 힐링 게임입니다.",
+              tip: "추천 포인트: 사양이 낮아 노트북 유저도 부담 없이 합류 가능",
+              steamUrl: "https://store.steampowered.com/search/?term=Webfishing"
+            }
+          ]
+        },
+        compete: {
+          key: "compete",
+          name: "우정 파괴주의보! 도파민 경쟁형",
+          emoji: "🏆",
+          tagline: "“연말 야식 내기는 못 참지! 웃음과 배신이 난무하는 파티 메이커”",
+          description:
+            "다 같이 모였으면 역시 승부욕과 예측 불가한 변수에서 터지는 폭소가 제맛이라고 생각하는 타입입니다. 규칙은 간단하지만 플레이할수록 눈치 싸움과 통수가 난무해 통화방 데시벨이 폭발하는 게임을 추천합니다.",
+          games: [
+            {
+              title: "Party Animals (파티 애니멀즈)",
+              players: "최대 8인 멀티",
+              genre: "물리 난투 · 파티 · 코믹",
+              desc: "말랑말랑한 강아지·고양이 캐릭터들이 엉겨 붙어 펀치를 날리고 젤리를 뺏는 물리 기반 파티 난투 게임입니다.",
+              tip: "추천 포인트: 조작이 어설퍼서 오히려 더 웃긴 연말 접대용 최고봉",
+              steamUrl: "https://store.steampowered.com/search/?term=Party+Animals"
+            },
+            {
+              title: "Goose Goose Duck (구스 구스 덕)",
+              players: "4~16인 멀티",
+              genre: "사회적 추론 · 마피아 · 무료",
+              desc: "오리들 사이에 숨어든 거위(임포스터)와 중립 역할을 찾아내는 추리 심리전 게임. 다양한 직업군 덕분에 매 판 새로운 드라마가 나옵니다.",
+              tip: "추천 포인트: 기본 무료 플레이 지원으로 친구들을 모으기 가장 쉬움",
+              steamUrl: "https://store.steampowered.com/search/?term=Goose+Goose+Duck"
+            },
+            {
+              title: "Pummel Party (퍼멜 파티)",
+              players: "4~8인 멀티",
+              genre: "보드게임 · 미니게임 · 우정파괴",
+              desc: "보드판 위에서 아이템으로 친구를 공격하고 수십 종의 미니게임으로 트로피를 쟁탈하는 온라인 파티 보드게임입니다.",
+              tip: "추천 포인트: 연말 치킨·커피 내기용으로 이보다 확실한 게임은 없음",
+              steamUrl: "https://store.steampowered.com/search/?term=Pummel+Party"
+            }
+          ]
+        }
+      };
+
+      const TYPE_META = {
+        coop: { label: "협동형", barClass: "stat-fill--coop" },
+        puzzle: { label: "퍼즐형", barClass: "stat-fill--puzzle" },
+        healing: { label: "힐링형", barClass: "stat-fill--healing" },
+        compete: { label: "경쟁형", barClass: "stat-fill--compete" }
+      };
+
+      /* ========================================================================
+         2. Application State & DOM Elements
+         ======================================================================== */
+      let currentStep = 0;
+      let answers = [];
+      let soundEnabled = true;
+      let isTransitioning = false;
+      let transitionTimer = null;
+      let toastTimer = null;
+      let audioCtx = null;
+      let currentDisplayedResultKey = "coop";
+
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const introScreen = document.getElementById("intro-screen");
+      const quizScreen = document.getElementById("quiz-screen");
+      const resultScreen = document.getElementById("result-screen");
+
+      const startBtn = document.getElementById("start-btn");
+      const prevBtn = document.getElementById("prev-btn");
+      const restartBtn = document.getElementById("restart-btn");
+      const copyDiscordBtn = document.getElementById("copy-discord-btn");
+      const soundToggleBtn = document.getElementById("sound-toggle");
+      const soundIcon = document.getElementById("sound-icon");
+      const soundLabel = document.getElementById("sound-label");
+
+      const progressStepText = document.getElementById("progress-step-text");
+      const progressPercentText = document.getElementById("progress-percent-text");
+      const progressBarRole = document.getElementById("progress-bar-role");
+      const progressFill = document.getElementById("progress-fill");
+      const questionTag = document.getElementById("question-tag");
+      const questionTitle = document.getElementById("question-title");
+      const optionsList = document.getElementById("options-list");
+
+      const resultBadge = document.getElementById("result-badge");
+      const resultEmoji = document.getElementById("result-emoji");
+      const resultTitle = document.getElementById("result-title");
+      const resultTagline = document.getElementById("result-tagline");
+      const resultDesc = document.getElementById("result-desc");
+      const breakdownGrid = document.getElementById("breakdown-grid");
+      const gamesList = document.getElementById("games-list");
+      const typeTabs = document.getElementById("type-tabs");
+      const toastEl = document.getElementById("toast");
+
+      /* ========================================================================
+         3. Web Audio Synthesizer (Zero External Sound Files)
+         ======================================================================== */
+      function playTone(type) {
+        if (!soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === "select") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.11);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } else if (type === "celebrate") {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, idx) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.type = "triangle";
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              const t = now + idx * 0.085;
+              o.frequency.setValueAtTime(freq, t);
+              g.gain.setValueAtTime(0.09, t);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+              o.start(t);
+              o.stop(t + 0.36);
+            });
+          } else if (type === "click") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(440, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          }
+        } catch (err) {
+          /* Ignore audio errors on restricted devices */
+        }
+      }
+
+      /* ========================================================================
+         4. Top Fairy Lights Initialization
+         ======================================================================== */
+      function initFairyLights() {
+        const container = document.getElementById("fairy-lights");
+        if (!container) return;
+        const colors = ["bulb--gold", "bulb--burgundy", "bulb--emerald"];
+        const count = Math.min(28, Math.max(12, Math.floor(window.innerWidth / 44)));
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const bulb = document.createElement("span");
+          bulb.className = "bulb " + colors[i % colors.length];
+          frag.appendChild(bulb);
+        }
+        container.appendChild(frag);
+      }
+
+      /* ========================================================================
+         5. Gentle Snowfall Background Animation
+         ======================================================================== */
+      function initSnowCanvas() {
+        const canvas = document.getElementById("snow-canvas");
+        if (!canvas || prefersReducedMotion) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        let width = (canvas.width = window.innerWidth);
+        let height = (canvas.height = window.innerHeight);
+
+        window.addEventListener("resize", () => {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        });
+
+        const flakeCount = Math.min(65, Math.floor((width * height) / 18000));
+        const flakes = Array.from({ length: flakeCount }, (_, i) => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.4 + 1.1,
+          speedY: Math.random() * 0.55 + 0.25,
+          drift: Math.random() * 0.4 - 0.2,
+          phase: Math.random() * Math.PI * 2,
+          isGold: i % 6 === 0
+        }));
+
+        function renderSnow() {
+          ctx.clearRect(0, 0, width, height);
+          for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.phase += 0.012;
+            f.y += f.speedY;
+            f.x += Math.sin(f.phase) * 0.35 + f.drift;
+
+            if (f.y > height + 8) {
+              f.y = -8;
+              f.x = Math.random() * width;
+            }
+            if (f.x > width + 8) f.x = -8;
+            if (f.x < -8) f.x = width + 8;
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = f.isGold
+              ? "rgba(249, 226, 156, 0.42)"
+              : "rgba(251, 247, 237, 0.52)";
+            ctx.fill();
+          }
+          requestAnimationFrame(renderSnow);
+        }
+
+        requestAnimationFrame(renderSnow);
+      }
+
+      /* ========================================================================
+         6. Celebration Confetti Effect on Result Screen
+         ======================================================================== */
+      let confettiAnimId = null;
+
+      function stopConfetti() {
+        if (confettiAnimId) {
+          cancelAnimationFrame(confettiAnimId);
+          confettiAnimId = null;
+        }
+        const canvas = document.getElementById("confetti-canvas");
+        if (canvas) {
+          const ctx = canvas.getContext("2d");
+          if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      function launchConfetti() {
+        if (prefersReducedMotion) return;
+        const canvas = document.getElementById("confetti-canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        stopConfetti();
+        const width = (canvas.width = window.innerWidth);
+        const height = (canvas.height = window.innerHeight);
+
+        const palette = ["#f9e29c", "#d4af37", "#961e32", "#d9485f", "#34d399", "#fbf7ed"];
+        const pieces = Array.from({ length: 85 }, () => ({
+          x: width * 0.5 + (Math.random() - 0.5) * 180,
+          y: height * 0.32,
+          vx: (Math.random() - 0.5) * 11,
+          vy: Math.random() * -9 - 3,
+          gravity: 0.24 + Math.random() * 0.08,
+          size: Math.random() * 7 + 5,
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          alpha: 1
+        }));
+
+        function stepConfetti() {
+          ctx.clearRect(0, 0, width, height);
+          let activeCount = 0;
+
+          for (let i = 0; i < pieces.length; i++) {
+            const p = pieces[i];
+            p.vy += p.gravity;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rotation += p.vRot;
+            if (p.y > height * 0.72) {
+              p.alpha -= 0.025;
+            }
+
+            if (p.alpha > 0 && p.y < height + 30) {
+              activeCount++;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.alpha);
+              ctx.translate(p.x, p.y);
+              ctx.rotate((p.rotation * Math.PI) / 180);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+              ctx.restore();
+            }
+          }
+
+          if (activeCount > 0) {
+            confettiAnimId = requestAnimationFrame(stepConfetti);
+          } else {
+            stopConfetti();
+          }
+        }
+
+        confettiAnimId = requestAnimationFrame(stepConfetti);
+      }
+
+      /* ========================================================================
+         7. Quiz Flow & Score Calculation (With Recency Tie-Breaker)
+         ======================================================================== */
+      function switchScreen(targetScreen) {
+        [introScreen, quizScreen, resultScreen].forEach((sec) => {
+          sec.classList.add("hidden");
+          sec.classList.remove("screen-enter", "result-celebrate");
+        });
+        targetScreen.classList.remove("hidden");
+        void targetScreen.offsetWidth;
+        targetScreen.classList.add(
+          targetScreen === resultScreen ? "result-celebrate" : "screen-enter"
+        );
+      }
+
+      function renderQuestion() {
+        const total = QUESTIONS.length;
+        const q = QUESTIONS[currentStep];
+        const percent = Math.round(((currentStep + 1) / total) * 100);
+
+        progressStepText.textContent = `QUESTION ${currentStep + 1} / ${total}`;
+        progressPercentText.textContent = `${percent}%`;
+        progressBarRole.setAttribute("aria-valuenow", String(percent));
+        progressFill.style.width = `${percent}%`;
+
+        questionTag.textContent = q.tag;
+        questionTitle.textContent = q.question;
+        prevBtn.disabled = currentStep === 0;
+
+        optionsList.innerHTML = "";
+        const labels = ["A", "B", "C", "D"];
+
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          if (answers[currentStep] === opt.type) {
+            btn.classList.add("is-selected");
+          }
+
+          const keySpan = document.createElement("span");
+          keySpan.className = "option-key";
+          keySpan.textContent = answers[currentStep] === opt.type ? "✓" : labels[idx];
+
+          const textSpan = document.createElement("span");
+          textSpan.className = "option-text";
+          textSpan.textContent = opt.text;
+
+          btn.appendChild(keySpan);
+          btn.appendChild(textSpan);
+
+          btn.addEventListener("click", () => handleOptionSelect(opt.type, btn, keySpan));
+          optionsList.appendChild(btn);
+        });
+      }
+
+      function handleOptionSelect(selectedType, btnEl, keyEl) {
+        if (isTransitioning) return;
+        isTransitioning = true;
+
+        playTone("select");
+        answers[currentStep] = selectedType;
+
+        const allBtns = optionsList.querySelectorAll(".option-btn");
+        allBtns.forEach((b, idx) => {
+          b.classList.remove("is-selected");
+          const k = b.querySelector(".option-key");
+          if (k) k.textContent = ["A", "B", "C", "D"][idx];
+        });
+
+        btnEl.classList.add("is-selected");
+        if (keyEl) keyEl.textContent = "✓";
+
+        transitionTimer = setTimeout(() => {
+          isTransitioning = false;
+          if (currentStep < QUESTIONS.length - 1) {
+            currentStep++;
+            switchScreen(quizScreen);
+            renderQuestion();
+          } else {
+            const bestType = calculateResultType();
+            showResult(bestType, true);
+          }
+        }, 380);
+      }
+
+      function calculateResultType() {
+        const scores = { coop: 0, puzzle: 0, healing: 0, compete: 0 };
+        const recencyWeight = { coop: 0, puzzle: 0, healing: 0, compete: 0 };
+
+        answers.forEach((type, index) => {
+          if (Object.prototype.hasOwnProperty.call(scores, type)) {
+            scores[type] += 1;
+            recencyWeight[type] += (index + 1) * 0.01;
+          }
+        });
+
+        let winner = "coop";
+        let maxScore = -1;
+
+        Object.keys(scores).forEach((key) => {
+          const totalScore = scores[key] + recencyWeight[key];
+          if (totalScore > maxScore) {
+            maxScore = totalScore;
+            winner = key;
+          }
+        });
+
+        return winner;
+      }
+
+      function showResult(typeKey, isPrimaryResult) {
+        const safeKey = RESULTS[typeKey] ? typeKey : "coop";
+        currentDisplayedResultKey = safeKey;
+        const data = RESULTS[safeKey];
+
+        resultBadge.textContent = isPrimaryResult
+          ? "✨ 당신의 연말 집콕 파티 유형"
+          : "🔍 다른 집콕 성향 미리보기";
+        resultEmoji.textContent = data.emoji;
+        resultTitle.textContent = data.name;
+        resultTagline.textContent = data.tagline;
+        resultDesc.textContent = data.description;
+
+        renderBreakdown();
+        renderGames(data.games);
+        renderTypeTabs(safeKey);
+
+        switchScreen(resultScreen);
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+
+        if (isPrimaryResult) {
+          playTone("celebrate");
+          launchConfetti();
+        }
+      }
+
+      function renderBreakdown() {
+        const counts = { coop: 0, puzzle: 0, healing: 0, compete: 0 };
+        answers.forEach((t) => {
+          if (Object.prototype.hasOwnProperty.call(counts, t)) counts[t]++;
+        });
+
+        const total = Math.max(1, QUESTIONS.length);
+        breakdownGrid.innerHTML = "";
+
+        Object.keys(TYPE_META).forEach((key) => {
+          const meta = TYPE_META[key];
+          const pct = Math.round((counts[key] / total) * 100);
+
+          const item = document.createElement("div");
+          item.innerHTML = `
+            <div class="stat-row-top">
+              <span>${meta.label}</span>
+              <span>${pct}% (${counts[key]}문항)</span>
+            </div>
+            <div class="stat-track">
+              <div class="stat-fill ${meta.barClass}" style="width: ${pct}%"></div>
+            </div>
+          `;
+          breakdownGrid.appendChild(item);
+        });
+      }
+
+      function renderGames(games) {
+        gamesList.innerHTML = "";
+        games.forEach((game, idx) => {
+          const card = document.createElement("article");
+          card.className = "game-card";
+          card.innerHTML = `
+            <div>
+              <div class="game-meta-top">
+                <span class="game-players-pill">TOP ${idx + 1} · ${game.players}</span>
+                <span class="game-genre">${game.genre}</span>
+              </div>
+              <h4 class="game-title">${game.title}</h4>
+              <p class="game-desc">${game.desc}</p>
+              <div class="game-discord-tip">🎧 ${game.tip}</div>
+            </div>
+            <a href="${game.steamUrl}" target="_blank" rel="noopener noreferrer" class="btn-steam" aria-label="${game.title} Steam 스토어에서 검색하기">
+              <span>Steam 보기</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          `;
+          gamesList.appendChild(card);
+        });
+      }
+
+      function renderTypeTabs(activeKey) {
+        typeTabs.innerHTML = "";
+        Object.keys(RESULTS).forEach((key) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "type-tab-btn" + (key === activeKey ? " is-active" : "");
+          btn.textContent = `${RESULTS[key].emoji} ${TYPE_META[key].label}`;
+          btn.addEventListener("click", () => {
+            if (isTransitioning) return;
+            playTone("click");
+            showResult(key, false);
+          });
+          typeTabs.appendChild(btn);
+        });
+      }
+
+      /* ========================================================================
+         8. Discord Copy & Toast Helper
+         ======================================================================== */
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("is-visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("is-visible");
+        }, 2600);
+      }
+
+      function copyDiscordSummary() {
+        const res = RESULTS[currentDisplayedResultKey] || RESULTS.coop;
+        const gameNames = res.games.map((g, i) => `${i + 1}. ${g.title} (${g.players})`).join("\n");
+        const shareText = [
+          `🎄 **[집에서 왜 나감? - 연말 집콕 멀티게임 테스트]**`,
+          `내 성향: **${res.emoji} ${res.name}**`,
+          `> ${res.tagline}`,
+          ``,
+          `🎮 **우리 디스코드 방 추천 게임 TOP 3**`,
+          gameNames
+        ].join("\n");
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(shareText)
+            .then(() => {
+              playTone("select");
+              showToast("📋 디스코드 공유용 결과가 클립보드에 복사되었습니다!");
+            })
+            .catch(() => fallbackCopyText(shareText));
+        } else {
+          fallbackCopyText(shareText);
+        }
+      }
+
+      function fallbackCopyText(text) {
+        try {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          document.body.removeChild(textarea);
+          playTone("select");
+          showToast("📋 디스코드 공유용 결과가 복사되었습니다!");
+        } catch (err) {
+          showToast("⚠️ 복사에 실패했습니다. 브라우저 권한을 확인해 주세요.");
+        }
+      }
+
+      /* ========================================================================
+         9. Reset & Event Bindings
+         ======================================================================== */
+      function resetApp() {
+        if (transitionTimer) {
+          clearTimeout(transitionTimer);
+          transitionTimer = null;
+        }
+        isTransitioning = false;
+        currentStep = 0;
+        answers = [];
+        stopConfetti();
+        playTone("click");
+        switchScreen(introScreen);
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+      }
+
+      startBtn.addEventListener("click", () => {
+        if (isTransitioning) return;
+        currentStep = 0;
+        answers = [];
+        playTone("select");
+        switchScreen(quizScreen);
+        renderQuestion();
+      });
+
+      prevBtn.addEventListener("click", () => {
+        if (isTransitioning || currentStep <= 0) return;
+        currentStep--;
+        playTone("click");
+        switchScreen(quizScreen);
+        renderQuestion();
+      });
+
+      restartBtn.addEventListener("click", resetApp);
+      copyDiscordBtn.addEventListener("click", copyDiscordSummary);
+
+      soundToggleBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundToggleBtn.setAttribute("aria-pressed", String(soundEnabled));
+        soundIcon.textContent = soundEnabled ? "🔔" : "🔕";
+        soundLabel.textContent = soundEnabled ? "효과음 ON" : "효과음 OFF";
+        if (soundEnabled) {
+          playTone("select");
+        }
+      });
+
+      /* Initialize Visuals */
+      initFairyLights();
+      initSnowCanvas();
+    })();
+  </script>
+</body>
+</html>
